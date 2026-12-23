@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CATEGORIES, type Product, type Size } from "@data/products";
+import { CATEGORIES, LINES, SIZES, type Product, type Size } from "@data/products";
 import { useCart, useT, useUI } from "@/lib/providers";
 import { Gallery } from "@/components/product/Gallery";
 import { Swatches } from "@/components/product/Swatches";
@@ -24,6 +24,9 @@ import { TrustRow } from "@/components/pdp/TrustRow";
 import { NotifyMe } from "@/components/pdp/NotifyMe";
 import { ProductStory } from "@/components/pdp/ProductStory";
 import { ShareButton } from "@/components/pdp/ShareButton";
+import { EditionPicker } from "@/components/pdp/EditionPicker";
+import { ShopThePair } from "@/components/pdp/ShopThePair";
+import { isNumberSold, isValidNumber } from "@data/drop";
 import { FrequentlyBought } from "@/components/product/FrequentlyBought";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 
@@ -39,6 +42,12 @@ export function ProductPageClient({ product, related }: { product: Product; rela
   const prefUsable = pref && product.sizes.length > 1 && product.sizes.includes(pref) && !product.soldOut?.includes(pref);
   const size = chosenSize ?? (prefUsable ? pref : undefined);
   const fromPref = chosenSize === undefined && Boolean(prefUsable);
+  const [edition, setEdition] = useState("");
+  const editionNumber = Number(edition);
+  const editionOk = edition === "" || (isValidNumber(editionNumber) && !isNumberSold(product.slug, editionNumber));
+  /** Letter sizes only: the finder and saved size make no sense for bracelet lengths */
+  const lettered = product.sizes.some((s) => SIZES.includes(s));
+  const line = LINES.find((l) => l.slug === product.line);
   const [sizeError, setSizeError] = useState(false);
   const color = product.colors.find((c) => c.id === colorId) ?? product.colors[0];
   const category = CATEGORIES.find((c) => c.slug === product.category);
@@ -65,8 +74,12 @@ export function ProductPageClient({ product, related }: { product: Product; rela
       sizeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    add(product.id, color.id, size);
-    if (size !== "ONE") prefSizeStore.set(size);
+    if (!editionOk) {
+      document.getElementById("edition-number")?.focus();
+      return;
+    }
+    add(product.id, color.id, size, 1, edition ? editionNumber : undefined);
+    if (SIZES.includes(size)) prefSizeStore.set(size);
     notify(t.product.addedToCart);
     flyToCart(source, color.hex);
     window.setTimeout(() => open("cart"), 450);
@@ -86,8 +99,8 @@ export function ProductPageClient({ product, related }: { product: Product; rela
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <Link href="/shop" className="hover:text-navy">
-                {t.shop.title}
+              <Link href={`/${product.line}`} className="hover:text-navy">
+                {line?.name[locale]}
               </Link>
             </li>
             {category && (
@@ -111,7 +124,12 @@ export function ProductPageClient({ product, related }: { product: Product; rela
           <Gallery color={color} name={product.name} art={product.art} product={product} />
 
           <div className="lg:sticky lg:top-28 lg:self-start">
-            {product.badge && <Badge kind={product.badge} className="mb-4 inline-block border border-line" />}
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="label border border-gold bg-navy-deep px-2.5 py-1.5 text-[0.6rem] text-gold-light">
+                {t.edition.label} · {t.edition.card}
+              </span>
+              {product.badge && <Badge kind={product.badge} className="inline-block border border-line" />}
+            </div>
             <h1 className="font-serif text-4xl md:text-5xl leading-[1.05] text-navy font-medium">{product.name}</h1>
             <p className="mt-2 font-serif italic text-lg text-taupe">{product.tagline[locale]}</p>
             <Price amount={product.price} compareAt={product.compareAtPrice} className="mt-4 block text-xl text-navy" />
@@ -128,12 +146,13 @@ export function ProductPageClient({ product, related }: { product: Product; rela
                 <div ref={sizeRef}>
                   <div className="mb-3 flex items-center justify-between">
                     <p className={cn("label", sizeError ? "text-burgundy" : "text-navy")} id="size-label">
-                      {t.product.size}
+                      {lettered ? t.product.size : t.sizeGuide.length}
                       {sizeError && <span className="ml-2 normal-case tracking-normal text-[#7a3b41]">— {t.product.selectSizeFirst}</span>}
                       {fromPref && !sizeError && (
                         <span className="ml-2 normal-case tracking-normal text-olive">— {t.sizeGuide.remembered}: {size}</span>
                       )}
                     </p>
+                    {lettered && (
                     <button
                       type="button"
                       onClick={() => setGuideOpen(true)}
@@ -146,6 +165,7 @@ export function ProductPageClient({ product, related }: { product: Product; rela
                       </svg>
                       {t.sizeGuide.finder}
                     </button>
+                    )}
                   </div>
                   <SizeSelector
                     sizes={product.sizes}
@@ -174,6 +194,8 @@ export function ProductPageClient({ product, related }: { product: Product; rela
               )}
               {product.sizeNote && <p className="-mt-2 text-xs text-taupe">{product.sizeNote[locale]}</p>}
 
+              <EditionPicker slug={product.slug} value={edition} onChange={setEdition} />
+
               <div ref={atcRef} className="flex items-stretch gap-3">
                 <Button size="lg" className="flex-1" onClick={(e) => addToCart(e.currentTarget)}>
                   <span className="sm:hidden">{t.card.add}</span>
@@ -185,6 +207,8 @@ export function ProductPageClient({ product, related }: { product: Product; rela
               <DeliveryEstimate />
               <TrustRow />
             </div>
+
+            {product.pairWith && <ShopThePair product={product} colorId={color.id} size={size} />}
 
             <FrequentlyBought product={product} colorId={color.id} size={size} />
 
@@ -228,6 +252,7 @@ export function ProductPageClient({ product, related }: { product: Product; rela
         </div>
       </div>
 
+      {lettered && (
       <SizeGuide
         product={product}
         open={guideOpen}
@@ -237,6 +262,7 @@ export function ProductPageClient({ product, related }: { product: Product; rela
           setSizeError(false);
         }}
       />
+      )}
 
       {/* Sticky add-to-cart bar (mobile) */}
       <div

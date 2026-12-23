@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useT } from "@/lib/providers";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { Guilloche } from "@/components/brand/Guilloche";
 import { CheckIcon } from "@/components/ui/Icons";
@@ -37,6 +37,9 @@ export function Newsletter() {
               </li>
             ))}
           </ul>
+          <ButtonLink href="/circolo" variant="light" size="md" className="mt-7">
+            {t.circolo.submit}
+          </ButtonLink>
         </div>
         <form onSubmit={submit} noValidate className="md:justify-self-end w-full max-w-md">
           {state === "done" ? (

@@ -7,7 +7,10 @@ import { cn } from "@/lib/format";
 
 /** The exact narration script (also shown as a transcript for accessibility). */
 const TRANSCRIPT =
-  "MERIDIA nasce da un'idea semplice: vestirsi bene non dovrebbe richiedere sforzo, né rumore. Disegniamo cinque pezzi essenziali, in fibre naturali: una polo a righe, una camicia di lino, una maglia leggera, un cappello di cotone e un bracciale intrecciato a mano. Non seguiamo le stagioni della moda, ma quelle della vita: una mattina al porto, un pranzo in terrazza, il tramonto sul lungomare. Comprare meno. Scegliere meglio. Indossare a lungo. Questa è MERIDIA.";
+  "MERIDIA nasce da un'idea semplice: vestirsi bene non dovrebbe richiedere sforzo, né rumore. Disegniamo pochi pezzi essenziali, per uomo e per donna, in fibre naturali: camicie e pantaloni di lino, polo a righe, una maglia leggera, un cappello di cotone e un bracciale intrecciato a mano. Non seguiamo le stagioni della moda, ma quelle della vita: una mattina al porto, un pranzo in terrazza, il tramonto sul lungomare. Comprare meno. Scegliere meglio. Indossare a lungo. Questa è MERIDIA.";
+
+/** Length of the recording, shown next to the player. */
+const SECONDS = 34;
 
 /** Narrated brand story (ElevenLabs voice "Luca"). Never autoplays. */
 export function ListenStory() {
@@ -71,7 +74,7 @@ export function ListenStory() {
             ))}
           </div>
           <p className="mt-1.5 text-[0.68rem] text-cream/60">
-            {t.listen.note} ·{" "}
+            {t.listen.note.replace("{s}", String(SECONDS))} ·{" "}
             <button type="button" onClick={() => setShowText((v) => !v)} aria-expanded={showText} className="underline underline-offset-2 hover:text-cream">
               {t.listen.transcript}
             </button>

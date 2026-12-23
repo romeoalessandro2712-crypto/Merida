@@ -1,5 +1,6 @@
-import { getProduct, type Product } from "@data/products";
+import { getProduct, type Line, type Product } from "@data/products";
 
+export type Wearer = Exclude<Line, "insieme">;
 export type Occasion = "office" | "weekend" | "evening";
 export type Palette = "navy" | "earth" | "green";
 export type Fit = "classic" | "relaxed";
@@ -21,9 +22,10 @@ export interface LookItem {
  * - city: shirt (classic) or polo (relaxed) + bracelet + sweater (classic) or cap (relaxed)
  * - seaside: polo + cap + bracelet
  * - evening: sweater + shirt + bracelet
+ * Women get their own cuts, with the wide linen trousers in the city and evening looks.
  */
-export function buildLook(occasion: Occasion, palette: Palette, fit: Fit): LookItem[] {
-  const slugs: Record<Occasion, string[]> = {
+export function buildLook(occasion: Occasion, palette: Palette, fit: Fit, wearer: Wearer = "uomo"): LookItem[] {
+  const men: Record<Occasion, string[]> = {
     office:
       fit === "classic"
         ? ["amalfi-striped-linen-shirt", "sorrento-linen-sweater", "capri-braided-bracelet"]
@@ -31,6 +33,15 @@ export function buildLook(occasion: Occasion, palette: Palette, fit: Fit): LookI
     weekend: ["portofino-striped-polo", "riviera-cotton-cap", "capri-braided-bracelet"],
     evening: ["sorrento-linen-sweater", "amalfi-striped-linen-shirt", "capri-braided-bracelet"],
   };
+  const women: Record<Occasion, string[]> = {
+    office:
+      fit === "classic"
+        ? ["amalfi-striped-linen-shirt-donna", "positano-wide-linen-trousers", "capri-braided-bracelet"]
+        : ["portofino-knitted-polo-donna", "positano-wide-linen-trousers", "riviera-cotton-cap"],
+    weekend: ["portofino-knitted-polo-donna", "riviera-cotton-cap", "capri-braided-bracelet"],
+    evening: ["sorrento-linen-sweater", "positano-wide-linen-trousers", "capri-braided-bracelet"],
+  };
+  const slugs = wearer === "donna" ? women : men;
   const want = PALETTES[palette];
   return slugs[occasion]
     .map((s) => getProduct(s))

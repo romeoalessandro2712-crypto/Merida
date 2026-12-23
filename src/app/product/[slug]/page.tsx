@@ -43,6 +43,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       sku: product.id.toUpperCase(),
       brand: { "@type": "Brand", name: "MERIDIA" },
       ...(images.length ? { image: images } : {}),
+      audience: { "@type": "PeopleAudience", suggestedGender: { uomo: "male", donna: "female", insieme: "unisex" }[product.line] },
       color: product.colors.map((c) => c.name.it).join(", "),
       material: product.origin.composition.it,
       offers: {

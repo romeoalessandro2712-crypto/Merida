@@ -167,6 +167,9 @@ export function ProductCard({
             {product.colors.length} {product.colors.length === 1 ? t.card.color : t.card.colors}
           </span>
         </div>
+        <p className="text-[0.68rem] text-chocolate">
+          {t.edition.label} · {t.edition.card}
+        </p>
       </div>
     </article>
   );

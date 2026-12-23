@@ -9,6 +9,7 @@ import { COUPONS, EXPRESS_SHIPPING, STANDARD_SHIPPING, computeTotals, pct } from
 import { detailsStore, ordersStore, useNow, useReward, useSavedDetails, type SavedOrder } from "@/lib/engagement";
 import { useCart, useT } from "@/lib/providers";
 import { cn, formatPrice } from "@/lib/format";
+import { formatNumber } from "@data/drop";
 import { ProductImage } from "@/components/product/ProductImage";
 import { Button, ButtonLink } from "@/components/ui/Button";
 
@@ -100,7 +101,7 @@ export function CheckoutClient() {
     const orderNo = saveOrder(
       shipping === "express",
       total,
-      lines.map((l) => ({ name: l.product.name, color: l.color.name[locale], size: l.size, qty: l.qty })),
+      lines.map((l) => ({ name: l.product.name, color: l.color.name[locale], size: l.size, qty: l.qty, ...(l.edition ? { edition: l.edition } : {}) })),
     );
     window.setTimeout(() => {
       clear();
@@ -331,7 +332,7 @@ export function CheckoutClient() {
                 <div className="flex-1 text-sm">
                   <p className="text-navy">{l.product.name}</p>
                   <p className="text-xs text-taupe">
-                    {l.color.name[locale]} · {l.size === "ONE" ? t.card.oneSize : l.size} · ×{l.qty}
+                    {l.color.name[locale]} · {l.size === "ONE" ? t.card.oneSize : l.size} · {l.edition ? `N. ${formatNumber(l.edition)}` : `×${l.qty}`}
                   </p>
                 </div>
                 <span className="text-sm text-navy tabular-nums">{formatPrice(l.lineTotal, locale)}</span>

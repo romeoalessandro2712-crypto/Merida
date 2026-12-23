@@ -23,7 +23,7 @@ export function CollectionsClient() {
         <h1 className="font-serif text-4xl md:text-5xl text-navy font-medium">{t.shop.collections}</h1>
         <p className="mt-3 max-w-xl text-sm text-taupe leading-relaxed">{t.shop.collectionsIntro}</p>
 
-        <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-4 md:grid-cols-2">
           {CATEGORIES.map((c, i) => (
             <Reveal as="li" key={c.slug} delay={i * 60}>
               <Link href={`/shop/${c.slug}`} className="group relative block overflow-hidden">

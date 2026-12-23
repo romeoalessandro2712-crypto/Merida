@@ -11,6 +11,7 @@ import { QuizPromo } from "@/components/home/QuizPromo";
 import { Manifesto } from "@/components/home/Manifesto";
 import { HomeFaq } from "@/components/home/HomeFaq";
 import { EditorialSplit } from "@/components/home/EditorialSplit";
+import { LineTiles } from "@/components/home/LineTiles";
 import { StoriesRail } from "@/components/home/StoriesRail";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getDictionary } from "@/lib/i18n";
@@ -34,6 +35,7 @@ export default function HomePage() {
       />
       <Hero />
       <StoriesRail />
+      <LineTiles />
       <TrustMarquee />
       <FeaturedCarousel />
       <EditorialSplit />

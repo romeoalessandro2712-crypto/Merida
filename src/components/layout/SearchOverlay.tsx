@@ -46,7 +46,7 @@ export function SearchOverlay() {
   }, [q, locale]);
 
   return (
-    <div className={cn("fixed inset-0 z-50", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
+    <div className={cn("fixed inset-0 z-50", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open} inert={!open}>
       <div
         className={cn("absolute inset-0 bg-charcoal/30 transition-opacity duration-500", open ? "opacity-100" : "opacity-0")}
         onClick={handleClose}

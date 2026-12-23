@@ -110,7 +110,7 @@ export function ProductImage({
               </radialGradient>
             </defs>
             <g transform={FRAMING[variant % FRAMING.length] || undefined}>
-              <ellipse cx="100" cy={art === "bracelet" ? 168 : art === "cap" ? 192 : 226} rx="78" ry="9" fill={`url(#${uid}-floor)`} />
+              <ellipse cx="100" cy={art === "bracelet" ? 168 : art === "cap" ? 192 : art === "polo-donna" ? 206 : 226} rx="78" ry="9" fill={`url(#${uid}-floor)`} />
               <Garment kind={art} tone={tone} stripe={stripe} id={uid} />
             </g>
           </svg>

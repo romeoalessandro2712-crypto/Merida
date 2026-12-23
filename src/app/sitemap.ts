@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CATEGORIES, PRODUCTS } from "@data/products";
+import { CATEGORIES, LINES, PRODUCTS } from "@data/products";
 import { INFO_PAGE_SLUGS } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 
@@ -11,6 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("", 1),
     page("shop/", 0.9),
+    ...LINES.map((l) => page(`${l.slug}/`, 0.9)),
+    page("drop/", 0.8),
+    page("circolo/", 0.6),
     ...PRODUCTS.map((p) => ({
       ...page(`product/${p.slug}/`, 0.9),
       images: p.colors.flatMap((c) => c.images ?? []).map((src) => siteUrl(src)),

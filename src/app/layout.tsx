@@ -45,11 +45,11 @@ export const metadata: Metadata = {
     template: "%s · MERIDIA",
   },
   description:
-    "MERIDIA: capsule di abbigliamento uomo dal gusto europeo. Polo a righe, camicia in lino, maglia di lino, cappello e bracciale in fibre naturali. Spedizione gratuita sopra i 149 €, reso gratuito in 14 giorni.",
+    "MERIDIA: abbigliamento uomo e donna dal gusto europeo. Camicie e pantaloni in lino, polo a righe, maglia, cappello e bracciale in fibre naturali. Spedizione gratuita sopra i 149 €, reso gratuito in 14 giorni.",
   alternates: { canonical: siteUrl() },
   openGraph: {
     title: "MERIDIA — Sensibilità europea. Design senza tempo.",
-    description: "Una capsule di cinque pezzi essenziali in fibre naturali, disegnata in Europa. Primavera/Estate 27.",
+    description: "Otto pezzi essenziali per uomo e donna, in fibre naturali, disegnati in Europa. Primavera/Estate 27.",
     url: siteUrl(),
     siteName: "MERIDIA",
     type: "website",
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "MERIDIA — Sensibilità europea. Design senza tempo.",
-    description: "Una capsule di cinque pezzi essenziali in fibre naturali, disegnata in Europa.",
+    description: "Otto pezzi essenziali per uomo e donna, in fibre naturali, disegnati in Europa.",
     images: [OG_IMAGE.url],
   },
 };

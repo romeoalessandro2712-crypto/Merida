@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   CATEGORIES,
+  LINES,
   SIZES,
+  inLine,
   getAllColors,
   type CategorySlug,
+  type Line,
   type Product,
   type Size,
 } from "@data/products";
@@ -20,6 +23,7 @@ import { FilterIcon, ChevronIcon } from "@/components/ui/Icons";
 type SortKey = "featured" | "new" | "priceAsc" | "priceDesc";
 
 interface Filters {
+  lines: Line[];
   categories: CategorySlug[];
   colors: string[];
   sizes: Size[];
@@ -31,6 +35,7 @@ export function CollectionView({
   title,
   intro,
   lockedCategory,
+  lockedLine,
   activeSlug,
 }: {
   products: Product[];
@@ -38,12 +43,14 @@ export function CollectionView({
   intro?: string;
   /** When viewing /shop/[category], hide the category facet */
   lockedCategory?: CategorySlug;
-  /** Which nav chip is active (shop, new-in, best-sellers, or a category) */
+  /** On /uomo, /donna and /insieme, hide the line facet */
+  lockedLine?: Line;
+  /** Which nav chip is active (shop, a line, new-in, best-sellers, or a category) */
   activeSlug?: string;
 }) {
   const { t, locale } = useT();
   const priceCeil = useMemo(() => Math.max(...products.map((p) => p.price), 0), [products]);
-  const [filters, setFilters] = useState<Filters>({ categories: [], colors: [], sizes: [], maxPrice: Infinity });
+  const [filters, setFilters] = useState<Filters>({ lines: [], categories: [], colors: [], sizes: [], maxPrice: Infinity });
   const [sort, setSort] = useState<SortKey>("featured");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -54,6 +61,7 @@ export function CollectionView({
 
   const filtered = useMemo(() => {
     let list = products.filter((p) => {
+      if (filters.lines.length && !filters.lines.some((l) => inLine(p, l))) return false;
       if (filters.categories.length && !filters.categories.includes(p.category)) return false;
       if (filters.colors.length && !p.colors.some((c) => filters.colors.includes(c.id))) return false;
       if (filters.sizes.length && !p.sizes.some((s) => filters.sizes.includes(s) && !p.soldOut?.includes(s))) return false;
@@ -70,23 +78,22 @@ export function CollectionView({
       case "new":
         list = [...list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
         break;
-      default:
-        list = [...list].sort((a, b) => (a.bestSellerRank ?? 99) - (b.bestSellerRank ?? 99));
+      // "featured" keeps the catalogue order
     }
     return list;
   }, [products, filters, sort]);
 
   const activeCount =
-    filters.categories.length + filters.colors.length + filters.sizes.length + (filters.maxPrice !== Infinity ? 1 : 0);
+    filters.lines.length + filters.categories.length + filters.colors.length + filters.sizes.length + (filters.maxPrice !== Infinity ? 1 : 0);
 
-  const toggle = <K extends "categories" | "colors" | "sizes">(key: K, value: Filters[K][number]) =>
+  const toggle = <K extends "lines" | "categories" | "colors" | "sizes">(key: K, value: Filters[K][number]) =>
     setFilters((f) => {
       const arr = f[key] as string[];
       const next = arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value];
       return { ...f, [key]: next };
     });
 
-  const clear = () => setFilters({ categories: [], colors: [], sizes: [], maxPrice: Infinity });
+  const clear = () => setFilters({ lines: [], categories: [], colors: [], sizes: [], maxPrice: Infinity });
 
   const sortOptions: { id: SortKey; label: string }[] = [
     { id: "featured", label: t.shop.sortFeatured },
@@ -97,6 +104,7 @@ export function CollectionView({
 
   const chips = [
     { href: "/shop", label: t.shop.allProducts, id: "shop" },
+    ...LINES.map((l) => ({ href: `/${l.slug}`, label: l.name[locale], id: l.slug as string })),
     { href: "/new-in", label: t.shop.newIn, id: "new-in" },
     { href: "/best-sellers", label: t.shop.bestSellers, id: "best-sellers" },
     ...CATEGORIES.map((c) => ({ href: `/shop/${c.slug}`, label: c.name[locale], id: c.slug })),
@@ -104,9 +112,16 @@ export function CollectionView({
 
   const facets = (
     <div className="flex flex-col gap-8">
+      {!lockedLine && (
+        <Facet title={t.shop.line}>
+          {LINES.map((l) => (
+            <Check key={l.slug} label={l.name[locale]} checked={filters.lines.includes(l.slug)} onChange={() => toggle("lines", l.slug)} />
+          ))}
+        </Facet>
+      )}
       {!lockedCategory && (
         <Facet title={t.shop.category}>
-          {CATEGORIES.map((c) => (
+          {CATEGORIES.filter((c) => products.some((p) => p.category === c.slug)).map((c) => (
             <Check
               key={c.slug}
               label={c.name[locale]}

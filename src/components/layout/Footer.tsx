@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useT } from "@/lib/providers";
+import { NAV_LINKS, SECONDARY_LINKS } from "./Header";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { CrestMedallion } from "@/components/brand/CrestMedallion";
 import { Guilloche } from "@/components/brand/Guilloche";
@@ -16,10 +17,7 @@ export function Footer() {
     {
       title: t.footer.navigation,
       links: [
-        { href: "/shop", label: t.nav.shop },
-        { href: "/new-in", label: t.nav.newIn },
-        { href: "/best-sellers", label: t.nav.bestSellers },
-        { href: "/collections", label: t.nav.collections },
+        ...[...NAV_LINKS, ...SECONDARY_LINKS].map((l) => ({ href: l.href as string, label: t.nav[l.key] as string })),
         { href: "/quiz", label: t.quiz.nav },
       ],
     },

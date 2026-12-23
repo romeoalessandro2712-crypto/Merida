@@ -72,7 +72,7 @@ export function Drawer({
   }[side];
 
   return (
-    <div className={cn("fixed inset-0 z-50", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open}>
+    <div className={cn("fixed inset-0 z-50", open ? "pointer-events-auto" : "pointer-events-none")} aria-hidden={!open} inert={!open}>
       {/* Backdrop */}
       <div
         className={cn(

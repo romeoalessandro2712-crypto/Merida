@@ -10,10 +10,19 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Wordmark } from "./Wordmark";
 
 export const NAV_LINKS = [
-  { href: "/shop", key: "shop" },
+  { href: "/uomo", key: "uomo" },
+  { href: "/donna", key: "donna" },
+  { href: "/insieme", key: "insieme" },
+  { href: "/drop", key: "drop" },
+] as const;
+
+/** Shown in the mobile menu and footer, below the main links */
+export const SECONDARY_LINKS = [
+  { href: "/shop", key: "all" },
   { href: "/new-in", key: "newIn" },
   { href: "/best-sellers", key: "bestSellers" },
   { href: "/collections", key: "collections" },
+  { href: "/circolo", key: "circolo" },
 ] as const;
 
 export function Header() {

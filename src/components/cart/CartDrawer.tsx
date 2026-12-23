@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { FREE_SHIPPING_THRESHOLD, defaultSize, getRelatedProducts } from "@data/products";
+import { formatNumber } from "@data/drop";
 import { useCart, useT, useUI } from "@/lib/providers";
 import { Drawer } from "@/components/ui/Drawer";
 import { ProductImage } from "@/components/product/ProductImage";
@@ -109,7 +110,15 @@ export function CartDrawer() {
                   <p className="mt-1 text-xs text-taupe">
                     {l.color.name[locale]} · {l.size === "ONE" ? t.card.oneSize : l.size}
                   </p>
+                  {l.edition && (
+                    <p className="mt-1 text-xs font-medium text-chocolate tabular-nums">
+                      {t.edition.label} · N. {formatNumber(l.edition)}
+                    </p>
+                  )}
                   <div className="mt-auto flex items-center justify-between pt-3">
+                    {l.edition ? (
+                      <span className="text-xs text-taupe">{t.edition.unique}</span>
+                    ) : (
                     <div className="flex items-center border border-line" role="group" aria-label={t.cart.qty}>
                       <button
                         type="button"
@@ -131,6 +140,7 @@ export function CartDrawer() {
                         <PlusIcon />
                       </button>
                     </div>
+                    )}
                     <button
                       type="button"
                       onClick={() => remove(l.key)}
@@ -157,7 +167,7 @@ export function CartDrawer() {
                     <Price amount={p.price} className="text-[0.7rem] text-taupe" />
                     <button
                       type="button"
-                      onClick={() => add(p.id, p.colors[0].id, defaultSize(p))}
+                      onClick={() => add(p.id, p.colors[0].id, defaultSize(p, lines[lines.length - 1].product.line))}
                       className="label mt-2 border border-navy py-1.5 text-[0.58rem] text-navy transition-colors hover:bg-navy hover:text-cream"
                     >
                       + {t.upsell.add}

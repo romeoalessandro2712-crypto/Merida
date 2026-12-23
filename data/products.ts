@@ -22,7 +22,13 @@ export type Localized = Record<Locale, string>;
 
 export type Badge = "new" | "bestseller" | "exclusive";
 
-export type Size = "XS" | "S" | "M" | "L" | "XL" | "ONE";
+/** Apparel sizes, bracelet lengths, and "ONE" for one-size pieces */
+export type Size = "XS" | "S" | "M" | "L" | "XL" | "17 cm" | "19 cm" | "ONE";
+
+/** Who a piece is cut for. "insieme" pieces are shared by both lines. */
+export type Line = "uomo" | "donna" | "insieme";
+
+export type Measure = "chest" | "waist" | "hips" | "length" | "sleeve" | "inseam";
 
 export interface ProductColor {
   /** Stable id, used in cart keys and URL filters */
@@ -41,6 +47,10 @@ export interface Product {
   slug: string;
   name: string;
   category: CategorySlug;
+  /** Uomo, Donna, or Insieme (shared) */
+  line: Line;
+  /** Slug of the matching piece in the other line, for "Il Numero Doppio" */
+  pairWith?: string;
   /** Which garment drawing to use until real photos exist */
   art: ArtKind;
   /** Price in EUR */
@@ -65,8 +75,8 @@ export interface Product {
   tags: string[];
   /** Where the fit sits on a slim (0) → relaxed (2) scale */
   fit: 0 | 1 | 2;
-  /** Garment measurements in cm, per size (taken flat; chest is doubled) */
-  measurements?: Partial<Record<Size, { chest: number; length: number; sleeve: number }>>;
+  /** Garment measurements in cm, per size (taken flat; chest, waist and hips are doubled) */
+  measurements?: Partial<Record<Size, Partial<Record<Measure, number>>>>;
   /** Free-text size note for one-size accessories */
   sizeNote?: Localized;
   /** Model information, shown under the size selector */
@@ -105,6 +115,15 @@ export const CATEGORIES: Category[] = [
     tone: "#d3c3a4",
   },
   {
+    slug: "trousers",
+    name: { it: "Pantaloni", en: "Trousers" },
+    blurb: {
+      it: "Lino ampio, vita alta, passo lento.",
+      en: "Wide linen, a high waist, an easy pace.",
+    },
+    tone: "#ece4d3",
+  },
+  {
     slug: "accessories",
     name: { it: "Accessori", en: "Accessories" },
     blurb: {
@@ -112,6 +131,33 @@ export const CATEGORIES: Category[] = [
       en: "The cap and bracelet that finish the look.",
     },
     tone: "#7a5236",
+  },
+];
+
+export const LINES: { slug: Line; name: Localized; blurb: Localized }[] = [
+  {
+    slug: "uomo",
+    name: { it: "Uomo", en: "Men" },
+    blurb: {
+      it: "Polo e camicia dal taglio regolare, più i pezzi da condividere.",
+      en: "A polo and a shirt in a regular cut, plus the pieces made to share.",
+    },
+  },
+  {
+    slug: "donna",
+    name: { it: "Donna", en: "Women" },
+    blurb: {
+      it: "Tagli disegnati per lei, non taglie ridotte. Stesso tessuto e stesso prezzo della linea uomo.",
+      en: "Cut for women from the start, not sized down. Same fabric and same price as the men's line.",
+    },
+  },
+  {
+    slug: "insieme",
+    name: { it: "Insieme", en: "Together" },
+    blurb: {
+      it: "Tre pezzi per entrambi: una maglia, un cappello, un bracciale.",
+      en: "Three pieces for both: a knit, a cap, a bracelet.",
+    },
   },
 ];
 
@@ -140,56 +186,20 @@ const S = {
 } satisfies Record<string, ProductColor>;
 
 const ALL: Size[] = ["XS", "S", "M", "L", "XL"];
+const MEN: Size[] = ["S", "M", "L", "XL"];
+const WOMEN: Size[] = ["XS", "S", "M", "L"];
 const ONE: Size[] = ["ONE"];
 
 /* ---------- Products: the MERIDIA capsule ---------- */
 
 const RAW_PRODUCTS: Product[] = [
   {
-    id: "p-101",
-    slug: "portofino-striped-polo",
-    name: "Portofino Striped Polo",
-    category: "shirts-polos",
-    art: "polo",
-    price: 89,
-    badge: "bestseller",
-    bestSellerRank: 1,
-    lowStock: ["M"],
-    colors: [S.navyCream, S.creamNavy, S.oliveCream],
-    sizes: ALL,
-    tagline: { it: "La riga marinara, in versione silenziosa.", en: "The nautical stripe, quietly done." },
-    description: {
-      it: "Polo in jersey di cotone pettinato a righe tinte in filo, con colletto in maglia rasata e abbottonatura a due bottoni in madreperla. Vestibilità regolare che sta bene da sola o sotto un blazer leggero.",
-      en: "A yarn-dyed striped polo in combed cotton jersey, with a flat-knit collar and a two-button mother-of-pearl placket. A regular fit that works on its own or under a light blazer.",
-    },
-    details: [
-      { it: "100% cotone pettinato, righe tinte in filo", en: "100% combed cotton, yarn-dyed stripes" },
-      { it: "Colletto in maglia rasata", en: "Flat-knit collar" },
-      { it: "Bottoni in madreperla", en: "Mother-of-pearl buttons" },
-    ],
-    fabricCare: [
-      { it: "Lavare in lavatrice a 30°, al rovescio", en: "Machine wash at 30°, inside out" },
-      { it: "Asciugare in piano", en: "Dry flat" },
-    ],
-    tags: ["cotton", "summer", "polo", "weekend"],
-    fit: 1,
-    measurements: { XS: { chest: 98, length: 66, sleeve: 20 }, S: { chest: 103, length: 68, sleeve: 21 }, M: { chest: 108, length: 70, sleeve: 22 }, L: { chest: 113, length: 72, sleeve: 23 }, XL: { chest: 118, length: 74, sleeve: 24 } },
-    model: { it: "Il modello è alto 185 cm, pesa 78 kg e indossa la M.", en: "The model is 185 cm tall, weighs 78 kg and wears M." },
-    story: {
-      it: "Portofino è il porto dove le reti asciugano al sole e le righe delle magliette dei pescatori si vedono da lontano. Abbiamo tenuto la riga, tolto il rumore.",
-      en: "Portofino is the harbour where nets dry in the sun and fishermen's stripes can be seen from the hill. We kept the stripe and left out the noise.",
-    },
-    origin: {
-      fibre: { it: "Cotone a fibra lunga, Egitto", en: "Long-staple cotton, Egypt" },
-      made: { it: "Tinto in filo e confezionato a Barcelos, Portogallo", en: "Yarn-dyed and sewn in Barcelos, Portugal" },
-      composition: { it: "100% cotone — nessuna fibra sintetica", en: "100% cotton — no synthetic fibres" },
-    },
-  },
-  {
     id: "p-102",
     slug: "amalfi-striped-linen-shirt",
     name: "Amalfi Striped Linen Shirt",
     category: "shirts-polos",
+    line: "uomo",
+    pairWith: "amalfi-striped-linen-shirt-donna",
     art: "shirt",
     price: 119,
     badge: "new",
@@ -197,7 +207,7 @@ const RAW_PRODUCTS: Product[] = [
     bestSellerRank: 2,
     lowStock: ["L"],
     colors: [S.whiteSky, S.whiteSand, S.whiteNavy],
-    sizes: ALL,
+    sizes: MEN,
     tagline: { it: "Lino europeo e una riga sottile.", en: "European linen and a fine stripe." },
     description: {
       it: "Camicia in lino europeo lavato con riga sottile, collo alla francese e taschino al petto. Si sgualcisce con grazia e respira anche nelle giornate più calde.",
@@ -214,7 +224,7 @@ const RAW_PRODUCTS: Product[] = [
     ],
     tags: ["linen", "summer", "shirt", "office"],
     fit: 1,
-    measurements: { XS: { chest: 104, length: 72, sleeve: 61 }, S: { chest: 109, length: 74, sleeve: 62 }, M: { chest: 114, length: 76, sleeve: 63 }, L: { chest: 119, length: 78, sleeve: 64 }, XL: { chest: 124, length: 80, sleeve: 65 } },
+    measurements: { S: { chest: 109, length: 74, sleeve: 62 }, M: { chest: 114, length: 76, sleeve: 63 }, L: { chest: 119, length: 78, sleeve: 64 }, XL: { chest: 124, length: 80, sleeve: 65 } },
     model: { it: "Il modello è alto 185 cm, pesa 78 kg e indossa la M.", en: "The model is 185 cm tall, weighs 78 kg and wears M." },
     story: {
       it: "Sulla costiera di Amalfi le camicie di lino si stendono in terrazza e si indossano ancora calde di sole. Una riga sottile, come le persiane al mattino.",
@@ -227,10 +237,173 @@ const RAW_PRODUCTS: Product[] = [
     },
   },
   {
+    id: "p-106",
+    slug: "amalfi-striped-linen-shirt-donna",
+    name: "Amalfi Striped Linen Shirt Donna",
+    category: "shirts-polos",
+    line: "donna",
+    pairWith: "amalfi-striped-linen-shirt",
+    art: "shirt-donna",
+    price: 119,
+    badge: "new",
+    isNew: true,
+    colors: [S.whiteSky, S.whiteSand, S.whiteNavy],
+    sizes: WOMEN,
+    tagline: { it: "Lo stesso lino, un altro taglio.", en: "The same linen, a different cut." },
+    description: {
+      it: "La camicia Amalfi disegnata per lei: spalla più stretta, vita appena accennata e fondo arrotondato da portare dentro o fuori. Stesso lino, stessa riga e stesso prezzo della versione uomo.",
+      en: "The Amalfi shirt cut for women: a narrower shoulder, a hint of waist and a curved hem to wear tucked or loose. Same linen, same stripe and same price as the men's version.",
+    },
+    details: [
+      { it: "100% lino europeo lavato", en: "100% washed European linen" },
+      { it: "Collo alla francese, fondo arrotondato", en: "French collar, curved hem" },
+      { it: "Bottoni in corozo", en: "Corozo buttons" },
+    ],
+    fabricCare: [
+      { it: "Lavare in lavatrice a 30°", en: "Machine wash at 30°" },
+      { it: "Stirare leggermente umida", en: "Iron while slightly damp" },
+    ],
+    tags: ["linen", "summer", "shirt", "office"],
+    fit: 1,
+    measurements: { XS: { chest: 94, waist: 88, length: 66, sleeve: 57 }, S: { chest: 98, waist: 92, length: 67, sleeve: 58 }, M: { chest: 103, waist: 97, length: 68, sleeve: 59 }, L: { chest: 109, waist: 103, length: 69, sleeve: 60 } },
+    model: { it: "Riferimento taglie: donna di 170 cm e 60 kg, taglia S.", en: "Size reference: woman of 170 cm and 60 kg, size S." },
+    story: {
+      it: "Sulla stessa terrazza di Amalfi si stendono due camicie, una accanto all'altra. Stessa tela, stessa riga: cambia solo chi la indossa.",
+      en: "On the same Amalfi terrace two shirts dry side by side. Same cloth, same stripe: only the person wearing it changes.",
+    },
+    origin: {
+      fibre: { it: "Lino coltivato in Normandia, Francia", en: "Flax grown in Normandy, France" },
+      made: { it: "Tessuto a Biella e confezionato in Puglia, Italia", en: "Woven in Biella and sewn in Apulia, Italy" },
+      composition: { it: "100% lino — nessuna fibra sintetica", en: "100% linen — no synthetic fibres" },
+    },
+  },
+  {
+    id: "p-101",
+    slug: "portofino-striped-polo",
+    name: "Portofino Striped Polo",
+    category: "shirts-polos",
+    line: "uomo",
+    art: "polo",
+    price: 89,
+    badge: "bestseller",
+    bestSellerRank: 1,
+    lowStock: ["M"],
+    colors: [S.navyCream, S.creamNavy, S.oliveCream],
+    sizes: MEN,
+    tagline: { it: "La riga marinara, in versione silenziosa.", en: "The nautical stripe, quietly done." },
+    description: {
+      it: "Polo in jersey di cotone pettinato a righe tinte in filo, con colletto in maglia rasata e abbottonatura a due bottoni in madreperla. Vestibilità regolare che sta bene da sola o sotto un blazer leggero.",
+      en: "A yarn-dyed striped polo in combed cotton jersey, with a flat-knit collar and a two-button mother-of-pearl placket. A regular fit that works on its own or under a light blazer.",
+    },
+    details: [
+      { it: "100% cotone pettinato, righe tinte in filo", en: "100% combed cotton, yarn-dyed stripes" },
+      { it: "Colletto in maglia rasata", en: "Flat-knit collar" },
+      { it: "Bottoni in madreperla", en: "Mother-of-pearl buttons" },
+    ],
+    fabricCare: [
+      { it: "Lavare in lavatrice a 30°, al rovescio", en: "Machine wash at 30°, inside out" },
+      { it: "Asciugare in piano", en: "Dry flat" },
+    ],
+    tags: ["cotton", "summer", "polo", "weekend"],
+    fit: 1,
+    measurements: { S: { chest: 103, length: 68, sleeve: 21 }, M: { chest: 108, length: 70, sleeve: 22 }, L: { chest: 113, length: 72, sleeve: 23 }, XL: { chest: 118, length: 74, sleeve: 24 } },
+    model: { it: "Il modello è alto 185 cm, pesa 78 kg e indossa la M.", en: "The model is 185 cm tall, weighs 78 kg and wears M." },
+    story: {
+      it: "Portofino è il porto dove le reti asciugano al sole e le righe delle magliette dei pescatori si vedono da lontano. Abbiamo tenuto la riga, tolto il rumore.",
+      en: "Portofino is the harbour where nets dry in the sun and fishermen's stripes can be seen from the hill. We kept the stripe and left out the noise.",
+    },
+    origin: {
+      fibre: { it: "Cotone a fibra lunga, Egitto", en: "Long-staple cotton, Egypt" },
+      made: { it: "Tinto in filo e confezionato a Barcelos, Portogallo", en: "Yarn-dyed and sewn in Barcelos, Portugal" },
+      composition: { it: "100% cotone — nessuna fibra sintetica", en: "100% cotton — no synthetic fibres" },
+    },
+  },
+  {
+    id: "p-107",
+    slug: "portofino-knitted-polo-donna",
+    name: "Portofino Knitted Polo Donna",
+    category: "shirts-polos",
+    line: "donna",
+    art: "polo-donna",
+    price: 89,
+    badge: "new",
+    isNew: true,
+    colors: [S.creamNavy, S.navyCream],
+    sizes: WOMEN,
+    tagline: { it: "Più corta, più vicina.", en: "Shorter, closer." },
+    description: {
+      it: "La riga di Portofino in una maglia di cotone fine: più corta sul fianco, più aderente sul busto, con colletto morbido e abbottonatura a due bottoni. Pensata per la vita alta dei pantaloni Positano.",
+      en: "The Portofino stripe in a fine cotton knit: shorter at the hip, closer to the body, with a soft collar and a two-button placket. Made to sit above the high waist of the Positano trousers.",
+    },
+    details: [
+      { it: "100% cotone pettinato, righe tinte in filo", en: "100% combed cotton, yarn-dyed stripes" },
+      { it: "Vestibilità aderente, lunghezza sopra il fianco", en: "Slim fit, finishes above the hip" },
+      { it: "Bottoni in madreperla", en: "Mother-of-pearl buttons" },
+    ],
+    fabricCare: [
+      { it: "Lavare in lavatrice a 30°, al rovescio", en: "Machine wash at 30°, inside out" },
+      { it: "Asciugare in piano", en: "Dry flat" },
+    ],
+    tags: ["cotton", "summer", "polo", "weekend"],
+    fit: 0,
+    measurements: { XS: { chest: 82, length: 54, sleeve: 15 }, S: { chest: 86, length: 55, sleeve: 16 }, M: { chest: 91, length: 56, sleeve: 17 }, L: { chest: 97, length: 57, sleeve: 18 } },
+    model: { it: "Riferimento taglie: donna di 170 cm e 60 kg, taglia S.", en: "Size reference: woman of 170 cm and 60 kg, size S." },
+    story: {
+      it: "A Portofino la riga sale dal molo ai tavolini della piazzetta. Qui si fa più corta e più leggera, per le ore in cui il porto si svuota.",
+      en: "In Portofino the stripe climbs from the pier to the café tables. Here it gets shorter and lighter, for the hours when the harbour empties.",
+    },
+    origin: {
+      fibre: { it: "Cotone a fibra lunga, Egitto", en: "Long-staple cotton, Egypt" },
+      made: { it: "Tinto in filo e confezionato a Barcelos, Portogallo", en: "Yarn-dyed and sewn in Barcelos, Portugal" },
+      composition: { it: "100% cotone — nessuna fibra sintetica", en: "100% cotton — no synthetic fibres" },
+    },
+  },
+  {
+    id: "p-108",
+    slug: "positano-wide-linen-trousers",
+    name: "Positano Wide Linen Trousers",
+    category: "trousers",
+    line: "donna",
+    art: "trousers",
+    price: 129,
+    badge: "new",
+    isNew: true,
+    colors: [C.cream, C.navy],
+    sizes: WOMEN,
+    tagline: { it: "Lino ampio, vita alta.", en: "Wide linen, high waist." },
+    description: {
+      it: "Pantaloni ampi in lino europeo lavato, con vita alta, due pinces e gamba dritta che cade fino a terra. Freschi di giorno, composti la sera.",
+      en: "Wide trousers in washed European linen, with a high waist, two pleats and a straight leg that falls to the floor. Cool by day, composed by evening.",
+    },
+    details: [
+      { it: "100% lino europeo lavato", en: "100% washed European linen" },
+      { it: "Vita alta, due pinces, tasche laterali", en: "High waist, two pleats, side pockets" },
+      { it: "Chiusura con zip e bottone in corozo", en: "Zip fly with a corozo button" },
+    ],
+    fabricCare: [
+      { it: "Lavare in lavatrice a 30°", en: "Machine wash at 30°" },
+      { it: "Stirare leggermente umidi", en: "Iron while slightly damp" },
+    ],
+    tags: ["linen", "summer", "office", "evening"],
+    fit: 2,
+    measurements: { XS: { waist: 66, hips: 100, length: 106, inseam: 78 }, S: { waist: 70, hips: 104, length: 107, inseam: 78 }, M: { waist: 75, hips: 109, length: 108, inseam: 79 }, L: { waist: 81, hips: 115, length: 109, inseam: 79 } },
+    model: { it: "Riferimento taglie: donna di 170 cm e 60 kg, taglia S.", en: "Size reference: woman of 170 cm and 60 kg, size S." },
+    story: {
+      it: "Positano si percorre a gradini, dall'alto verso il mare. Un pantalone largo, che si muove a ogni passo e non stringe mai.",
+      en: "Positano is walked in steps, from the hill down to the sea. A wide trouser that moves with every step and never holds you back.",
+    },
+    origin: {
+      fibre: { it: "Lino coltivato in Normandia, Francia", en: "Flax grown in Normandy, France" },
+      made: { it: "Tessuto a Biella e confezionato in Puglia, Italia", en: "Woven in Biella and sewn in Apulia, Italy" },
+      composition: { it: "100% lino — nessuna fibra sintetica", en: "100% linen — no synthetic fibres" },
+    },
+  },
+  {
     id: "p-103",
     slug: "sorrento-linen-sweater",
     name: "Sorrento Linen Sweater",
     category: "knitwear",
+    line: "insieme",
     art: "sweater",
     price: 149,
     badge: "exclusive",
@@ -256,7 +429,7 @@ const RAW_PRODUCTS: Product[] = [
     tags: ["linen", "summer", "layering", "evening"],
     fit: 2,
     measurements: { XS: { chest: 106, length: 64, sleeve: 60 }, S: { chest: 111, length: 66, sleeve: 61 }, M: { chest: 116, length: 68, sleeve: 62 }, L: { chest: 121, length: 70, sleeve: 63 }, XL: { chest: 126, length: 72, sleeve: 64 } },
-    model: { it: "Il modello è alto 185 cm, pesa 78 kg e indossa la M per una vestibilità morbida.", en: "The model is 185 cm tall, weighs 78 kg and wears M for a relaxed fit." },
+    model: { it: "Il modello è alto 185 cm, pesa 78 kg e indossa la M. Per una donna di 170 cm e 60 kg consigliamo la S.", en: "The model is 185 cm tall, weighs 78 kg and wears M. For a woman of 170 cm and 60 kg we suggest S." },
     story: {
       it: "A Sorrento, quando il sole scende dietro il Vesuvio, arriva la brezza della sera. Questa maglia è per quel momento: leggera, aperta, da tenere sulle spalle.",
       en: "In Sorrento, when the sun sets behind Vesuvius, the evening breeze arrives. This knit is for that moment: light, open, worn over the shoulders.",
@@ -272,6 +445,7 @@ const RAW_PRODUCTS: Product[] = [
     slug: "riviera-cotton-cap",
     name: "Riviera Cotton Cap",
     category: "accessories",
+    line: "insieme",
     art: "cap",
     price: 45,
     bestSellerRank: 4,
@@ -305,6 +479,7 @@ const RAW_PRODUCTS: Product[] = [
     slug: "capri-braided-bracelet",
     name: "Capri Braided Bracelet",
     category: "accessories",
+    line: "insieme",
     art: "bracelet",
     price: 59,
     badge: "new",
@@ -315,7 +490,7 @@ const RAW_PRODUCTS: Product[] = [
       { ...C.navy, name: { it: "Navy e panna", en: "Navy and cream" }, stripe: "#ece4d3" },
       { ...C.olive, name: { it: "Oliva e sabbia", en: "Olive and sand" }, stripe: "#d3c3a4" },
     ],
-    sizes: ONE,
+    sizes: ["17 cm", "19 cm"],
     tagline: { it: "Un dettaglio che resta al polso.", en: "A detail that stays on the wrist." },
     description: {
       it: "Bracciale intrecciato a mano in cordino cerato, con chiusura in ottone brunito incisa con la M di MERIDIA. Leggero, da portare ogni giorno.",
@@ -324,12 +499,12 @@ const RAW_PRODUCTS: Product[] = [
     details: [
       { it: "Cordino cerato intrecciato a mano", en: "Hand-braided waxed cord" },
       { it: "Chiusura in ottone brunito incisa", en: "Engraved burnished brass clasp" },
-      { it: "Circonferenza 19 cm", en: "19 cm circumference" },
+      { it: "Due lunghezze: 17 e 19 cm", en: "Two lengths: 17 and 19 cm" },
     ],
     fabricCare: [{ it: "Evitare il contatto prolungato con l'acqua", en: "Avoid prolonged contact with water" }],
     tags: ["gift", "summer", "evening", "weekend"],
     fit: 1,
-    sizeNote: { it: "Circonferenza 19 cm: veste polsi da 16 a 18 cm.", en: "19 cm circumference: fits wrists from 16 to 18 cm." },
+    sizeNote: { it: "17 cm per polsi da 14 a 16 cm, 19 cm per polsi da 16 a 18 cm.", en: "17 cm fits wrists from 14 to 16 cm, 19 cm fits wrists from 16 to 18 cm." },
     story: {
       it: "A Capri i pescatori intrecciano le cime a mano. Abbiamo chiesto lo stesso gesto per un bracciale: quattro capi di cordino e una chiusura con la nostra M.",
       en: "In Capri fishermen braid their ropes by hand. We asked for the same gesture for a bracelet: four strands of cord and a clasp with our M.",
@@ -364,6 +539,8 @@ export interface Look {
   title: Localized;
   /** Background tone for the look card placeholder */
   tone: string;
+  /** Who wears it in the illustration */
+  wornBy: "uomo" | "donna";
   /** Product slugs that make up the look (first is the hero piece) */
   products: string[];
 }
@@ -373,25 +550,29 @@ export const LOOKS: Look[] = [
     id: "look-1",
     title: { it: "Mattina al porto", en: "Morning at the harbour" },
     tone: "#1b2a44",
+    wornBy: "uomo",
     products: ["portofino-striped-polo", "riviera-cotton-cap", "capri-braided-bracelet"],
   },
   {
     id: "look-2",
     title: { it: "Pranzo in terrazza", en: "Lunch on the terrace" },
     tone: "#b9c7d6",
-    products: ["amalfi-striped-linen-shirt", "capri-braided-bracelet"],
+    wornBy: "donna",
+    products: ["amalfi-striped-linen-shirt-donna", "positano-wide-linen-trousers", "capri-braided-bracelet"],
   },
   {
     id: "look-3",
     title: { it: "Tramonto sul lungomare", en: "Sunset on the promenade" },
     tone: "#d3c3a4",
+    wornBy: "uomo",
     products: ["sorrento-linen-sweater", "amalfi-striped-linen-shirt", "capri-braided-bracelet"],
   },
   {
     id: "look-4",
     title: { it: "Weekend in barca", en: "A weekend on the boat" },
     tone: "#6b705c",
-    products: ["sorrento-linen-sweater", "portofino-striped-polo", "riviera-cotton-cap"],
+    wornBy: "donna",
+    products: ["sorrento-linen-sweater", "portofino-knitted-polo-donna", "riviera-cotton-cap"],
   },
 ];
 
@@ -403,8 +584,9 @@ export const FREE_SHIPPING_THRESHOLD = 149;
 export const WELCOME_CODE = "MERIDIA10";
 export const WELCOME_DISCOUNT = 0.1;
 
-/** Size used for one-tap adds: M when available, otherwise the first size in stock */
-export function defaultSize(p: Product): Size {
+/** Size used for one-tap adds: M when available (bracelet: 17 cm for her, 19 cm for him), otherwise the first size in stock */
+export function defaultSize(p: Product, wornBy?: Line): Size {
+  if (p.sizes.includes("19 cm")) return wornBy === "donna" ? "17 cm" : "19 cm";
   if (p.sizes.includes("M") && !p.soldOut?.includes("M")) return "M";
   return p.sizes.find((s) => !p.soldOut?.includes(s)) ?? p.sizes[0];
 }
@@ -421,6 +603,15 @@ export function getProductsByCategory(slug: CategorySlug): Product[] {
   return PRODUCTS.filter((p) => p.category === slug);
 }
 
+/** Pieces someone shopping that line can wear: their own cut plus everything shared. */
+export function inLine(p: Product, line: Line): boolean {
+  return p.line === line || (line !== "insieme" && p.line === "insieme");
+}
+
+export function getProductsByLine(line: Line): Product[] {
+  return PRODUCTS.filter((p) => inLine(p, line));
+}
+
 export function getBestSellers(limit = 8): Product[] {
   return PRODUCTS.filter((p) => p.bestSellerRank !== undefined)
     .sort((a, b) => (a.bestSellerRank ?? 99) - (b.bestSellerRank ?? 99))
@@ -432,7 +623,9 @@ export function getNewIn(): Product[] {
 }
 
 export function getRelatedProducts(product: Product, limit = 4): Product[] {
-  const scored = PRODUCTS.filter((p) => p.id !== product.id).map((p) => {
+  // Never suggest a women's cut next to a men's one, or the other way round.
+  const fits = (p: Product) => p.line === product.line || p.line === "insieme" || product.line === "insieme";
+  const scored = PRODUCTS.filter((p) => p.id !== product.id && fits(p)).map((p) => {
     let score = p.category === product.category ? 2 : 0;
     score += p.tags.filter((t) => product.tags.includes(t)).length;
     return { p, score };
@@ -446,6 +639,8 @@ export function getRelatedProducts(product: Product, limit = 4): Product[] {
 /** Every distinct colour across the catalogue, for filters */
 export function getAllColors(): ProductColor[] {
   const seen = new Map<string, ProductColor>();
-  for (const p of PRODUCTS) for (const c of p.colors) if (!seen.has(c.id)) seen.set(c.id, c);
+  // Striped colourways share an id with the plain colour, which makes the clearer filter swatch.
+  const plain: Record<string, ProductColor> = C;
+  for (const p of PRODUCTS) for (const c of p.colors) if (!seen.has(c.id)) seen.set(c.id, plain[c.id] ?? c);
   return [...seen.values()];
 }

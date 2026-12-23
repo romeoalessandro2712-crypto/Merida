@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { formatNumber } from "@data/drop";
 import { useT } from "@/lib/providers";
 import { useNow, useOrders, type SavedOrder } from "@/lib/engagement";
 import { addBusinessDays, deliveryWindow, formatDay } from "@/lib/delivery";
@@ -123,7 +124,7 @@ function Timeline({ order }: { order: SavedOrder }) {
         <ul className="flex flex-col gap-1 text-xs text-charcoal/80">
           {order.items.map((it, i) => (
             <li key={i}>
-              {it.qty} × {it.name} — {it.color}, {it.size === "ONE" ? t.card.oneSize : it.size}
+              {it.qty} × {it.name} — {it.color}, {it.size === "ONE" ? t.card.oneSize : it.size}{it.edition ? ` · N. ${formatNumber(it.edition)}` : ""}
             </li>
           ))}
         </ul>

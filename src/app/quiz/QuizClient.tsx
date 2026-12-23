@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { defaultSize } from "@data/products";
 import { useCart, useT, useUI } from "@/lib/providers";
-import { buildLook, type Fit, type Occasion, type Palette } from "@/lib/quiz";
+import { buildLook, type Fit, type Occasion, type Palette, type Wearer } from "@/lib/quiz";
 import { bundleRate, pct } from "@/lib/pricing";
 import { formatPrice, cn } from "@/lib/format";
 import { flyToCart } from "@/lib/fly-to-cart";
@@ -16,7 +16,7 @@ import { CrestMedallion } from "@/components/brand/CrestMedallion";
 import { Ornament } from "@/components/brand/Ornament";
 import { ArrowIcon, CheckIcon } from "@/components/ui/Icons";
 
-type Answers = { occasion?: Occasion; palette?: Palette; fit?: Fit };
+type Answers = { wearer?: Wearer; occasion?: Occasion; palette?: Palette; fit?: Fit };
 
 const SWATCHES: Record<Palette, string[]> = {
   navy: ["#1b2a44", "#7f9bb8", "#f2efe8"],
@@ -28,17 +28,18 @@ export function QuizClient() {
   const { t, locale } = useT();
   const { add } = useCart();
   const { notify, open } = useUI();
-  const [step, setStep] = useState(0); // 0 = intro, 1-3 = questions, 4 = result
+  const [step, setStep] = useState(0); // 0 = intro, 1-4 = questions, 5 = result
   const [a, setA] = useState<Answers>({});
   const [added, setAdded] = useState(false);
 
   const questions = [
+    { key: "wearer" as const, q: t.quiz.q0, options: (["donna", "uomo"] as const).map((v) => ({ v, label: t.quiz[v] })) },
     { key: "occasion" as const, q: t.quiz.q1, options: (["office", "weekend", "evening"] as const).map((v) => ({ v, label: t.quiz[v] })) },
     { key: "palette" as const, q: t.quiz.q2, options: (["navy", "earth", "green"] as const).map((v) => ({ v, label: t.quiz[v] })) },
     { key: "fit" as const, q: t.quiz.q3, options: (["classic", "relaxed"] as const).map((v) => ({ v, label: t.quiz[v] })) },
   ];
 
-  const look = step === 4 && a.occasion && a.palette && a.fit ? buildLook(a.occasion, a.palette, a.fit) : [];
+  const look = step === 5 && a.wearer && a.occasion && a.palette && a.fit ? buildLook(a.occasion, a.palette, a.fit, a.wearer) : [];
   const sum = look.reduce((n, i) => n + i.product.price, 0);
   const rate = bundleRate(look.length);
   const final = Math.round(sum * (1 - rate) * 100) / 100;
@@ -50,7 +51,7 @@ export function QuizClient() {
   }
 
   function addLook(source: Element) {
-    for (const i of look) add(i.product.id, i.colorId, defaultSize(i.product));
+    for (const i of look) add(i.product.id, i.colorId, defaultSize(i.product, a.wearer));
     flyToCart(source, look[0].product.colors.find((c) => c.id === look[0].colorId)?.hex ?? "#1b2a44");
     setAdded(true);
     notify(t.quiz.added);
@@ -65,14 +66,14 @@ export function QuizClient() {
       </div>
 
       <div className="mx-auto max-w-4xl px-4 py-14 md:py-20">
-        {step > 0 && step < 4 && (
+        {step > 0 && step < 5 && (
           <div className="mb-10 flex items-center justify-between">
             <button type="button" onClick={() => setStep((s) => s - 1)} className="label inline-flex items-center gap-2 text-cream/70 hover:text-cream">
               <ArrowIcon className="rotate-180" /> {t.quiz.back}
             </button>
             <span className="label text-gold-light">{t.quiz.step.replace("{n}", String(step))}</span>
             <div className="flex gap-1.5" aria-hidden="true">
-              {[1, 2, 3].map((n) => (
+              {[1, 2, 3, 4].map((n) => (
                 <span key={n} className={cn("h-1 w-8 transition-colors", n <= step ? "bg-gold" : "bg-cream/20")} />
               ))}
             </div>
@@ -93,7 +94,7 @@ export function QuizClient() {
             </div>
           )}
 
-          {step >= 1 && step <= 3 && (() => {
+          {step >= 1 && step <= 4 && (() => {
             const q = questions[step - 1];
             return (
               <fieldset>
@@ -128,7 +129,7 @@ export function QuizClient() {
             );
           })()}
 
-          {step === 4 && (
+          {step === 5 && (
             <div>
               <div className="text-center">
                 <span className="label text-gold-light">{t.quiz.resultLabel}</span>

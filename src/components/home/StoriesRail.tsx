@@ -16,7 +16,7 @@ export function StoriesRail() {
     <nav aria-label={t.stories.label} className="border-b border-line bg-cream">
       <div className="mx-auto max-w-7xl px-4 pb-5 pt-6 md:px-8">
         <p className="label mb-4 text-center text-taupe">{t.stories.label}</p>
-        <ul className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 md:justify-center md:gap-10">
+        <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 md:justify-center md:gap-10">
           {PRODUCTS.map((p, i) => {
             const c = p.colors[0];
             const name = t.stories.names[p.slug as keyof typeof t.stories.names] ?? p.name;

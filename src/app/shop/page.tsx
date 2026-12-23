@@ -5,7 +5,7 @@ import { ShopPageClient } from "./ShopPageClient";
 
 export const metadata: Metadata = {
   title: "Shop — tutti i capi",
-  description: "Tutti i cinque pezzi della capsule MERIDIA: polo a righe, camicia in lino, maglia di lino, cappello in cotone e bracciale intrecciato. Spedizione gratuita sopra i 149 €.",
+  description: "La Prima Edizione MERIDIA per uomo e donna: camicie in lino, polo a righe, pantaloni, maglia, cappello e bracciale. Spedizione gratuita sopra i 149 €.",
   alternates: { canonical: siteUrl("shop/") },
 };
 

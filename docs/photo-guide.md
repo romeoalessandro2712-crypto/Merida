@@ -21,6 +21,9 @@ automatically on the next build (the GitHub Pages deploy runs the build for you)
 |---|---|---|
 | Portofino Striped Polo | `portofino-striped-polo` | `navy`, `cream`, `olive` |
 | Amalfi Striped Linen Shirt | `amalfi-striped-linen-shirt` | `sky`, `sand`, `navy` |
+| Amalfi Striped Linen Shirt Donna | `amalfi-striped-linen-shirt-donna` | `sky`, `sand`, `navy` |
+| Portofino Knitted Polo Donna | `portofino-knitted-polo-donna` | `cream`, `navy` |
+| Positano Wide Linen Trousers | `positano-wide-linen-trousers` | `cream`, `navy` |
 | Sorrento Linen Sweater | `sorrento-linen-sweater` | `cream`, `sand`, `navy`, `olive` |
 | Riviera Cotton Cap | `riviera-cotton-cap` | `navy`, `cream`, `olive`, `chocolate` |
 | Capri Braided Bracelet | `capri-braided-bracelet` | `chocolate`, `navy`, `olive` |
@@ -72,6 +75,20 @@ most tools follow English best. Ask for a 4:5 portrait.
 > Variant: *the cream sweater draped over the shoulders with the sleeves loosely knotted on the
 > chest, over the white-and-light-blue striped linen shirt.*
 
+**Amalfi Striped Linen Shirt Donna** (white with light-blue stripe), worn by a woman
+> wearing a washed white linen shirt with fine vertical light-blue pinstripes, a French collar, a
+> slightly shaped waist and a curved hem, no chest pocket, half tucked into cream wide-leg
+> high-waisted linen trousers with two pleats.
+
+**Portofino Knitted Polo Donna** (cream with navy stripe), worn by a woman
+> wearing a short, close-fitting fine-knit cotton polo with horizontal cream and navy stripes, a
+> soft collar and a two-button placket, ending just above the high waist of navy wide-leg linen
+> trousers.
+
+**Positano Wide Linen Trousers** (cream), worn by a woman
+> full-length view of cream wide-leg linen trousers with a high waist, two front pleats and a
+> straight leg falling to the floor, with the white-and-light-blue striped linen shirt tucked in.
+
 **Riviera Cotton Cap** (navy)
 > wearing a navy washed-cotton six-panel baseball cap with a pre-curved peak and no logo, with
 > the cream-and-navy striped polo.
@@ -82,7 +99,7 @@ most tools follow English best. Ask for a 4:5 portrait.
 > shirt cuff.
 
 ### Style line (add to every prompt)
-> Shot on 50 mm, natural skin texture, subtle film grain, quiet-luxury menswear campaign,
+> Shot on 50 mm, natural skin texture, subtle film grain, quiet-luxury fashion campaign,
 > European, timeless. No text, no logos, no brand names anywhere in the image.
 
 ### Packshots (`-1.jpg`)

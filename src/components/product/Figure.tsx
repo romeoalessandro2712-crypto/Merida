@@ -10,6 +10,8 @@ export interface Outfit {
   draped?: { tone: string };
   cap?: { tone: string };
   bracelet?: { tone: string; stripe?: string };
+  /** Uses the women's silhouette: shaped waist, longer hair, wide trousers */
+  woman?: boolean;
   trousers: string;
   skin: string;
   hair: string;
@@ -22,6 +24,12 @@ const INK: [number, number, number] = [24, 22, 20];
 const CREAM: [number, number, number] = [247, 243, 236];
 
 const TORSO = "M80 80 Q100 88 120 80 L134 88 L132 200 Q100 207 68 200 L66 88 Z";
+const TORSO_W = "M80 80 Q100 88 120 80 L134 88 Q123 142 131 194 Q100 200 69 194 Q77 142 66 88 Z";
+/** The knitted polo stops above the hip, so the high waist shows */
+const TORSO_W_SHORT = "M80 80 Q100 88 120 80 L134 88 Q124 134 127 172 Q100 177 73 172 Q76 134 66 88 Z";
+const LEGS = "M71 196 L129 196 L132 408 L107 408 L100 252 L93 408 L68 408 Z";
+const LEGS_W = "M75 158 L125 158 Q131 178 133 206 L143 409 L103 409 L100 240 L97 409 L57 409 L67 206 Q69 178 75 158 Z";
+
 const SHORT_SLEEVES = ["M66 88 L57 128 L72 132 L78 102 Z", "M134 88 L143 128 L128 132 L122 102 Z"];
 const LONG_SLEEVES = ["M66 88 L51 206 L64 208 L78 102 Z", "M134 88 L149 206 L136 208 L122 102 Z"];
 
@@ -31,6 +39,7 @@ export const ANCHORS = {
   draped: { x: 100, y: 96 },
   cap: { x: 100, y: 26 },
   bracelet: { x: 57, y: 211 },
+  trousers: { x: 82, y: 320 },
 } as const;
 
 /** Viewboxes for the different "shots". All keep a 4:5 ratio. */
@@ -38,6 +47,7 @@ export const SHOTS = {
   full: "-76 -6 352 440",
   upper: "-12 58 224 280",
   head: "44 -2 112 140",
+  legs: "0 160 200 250",
   wrist: "17 166 80 100",
 } as const;
 export type Shot = keyof typeof SHOTS;
@@ -49,12 +59,14 @@ export function Figure({ outfit, id }: { outfit: Outfit; id: string }) {
   const skinShade = mix(outfit.skin, INK, 0.25);
   const sleeves = top.kind === "polo" ? SHORT_SLEEVES : LONG_SLEEVES;
   const vertical = top.kind === "shirt";
+  const woman = Boolean(outfit.woman);
+  const torso = !woman ? TORSO : top.kind === "polo" ? TORSO_W_SHORT : TORSO_W;
 
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       <defs>
         <clipPath id={`${id}-topclip`}>
-          <path d={TORSO} />
+          <path d={torso} />
           {sleeves.map((d) => (
             <path key={d} d={d} />
           ))}
@@ -75,8 +87,8 @@ export function Figure({ outfit, id }: { outfit: Outfit; id: string }) {
       <ellipse cx="100" cy="418" rx="58" ry="6" fill="#3a2c20" opacity="0.14" />
 
       {/* Legs / trousers */}
-      <path d="M71 196 L129 196 L132 408 L107 408 L100 252 L93 408 L68 408 Z" fill={outfit.trousers} stroke={mix(outfit.trousers, INK, 0.4)} strokeWidth="1.1" />
-      <path d="M85 214 L83 404 M115 214 L117 404" stroke={mix(outfit.trousers, INK, 0.25)} strokeWidth="0.7" opacity="0.6" fill="none" />
+      <path d={woman ? LEGS_W : LEGS} fill={outfit.trousers} stroke={mix(outfit.trousers, INK, 0.4)} strokeWidth="1.1" />
+      <path d={woman ? "M85 176 L78 404 M115 176 L122 404" : "M85 214 L83 404 M115 214 L117 404"} stroke={mix(outfit.trousers, INK, 0.25)} strokeWidth="0.7" opacity="0.6" fill="none" />
       {/* Loafers */}
       <ellipse cx="80" cy="413" rx="15" ry="5.5" fill="#4a3326" />
       <ellipse cx="120" cy="413" rx="15" ry="5.5" fill="#4a3326" />
@@ -86,13 +98,16 @@ export function Figure({ outfit, id }: { outfit: Outfit; id: string }) {
       <path d="M52 214 Q50 226 55 230 Q61 230 62 215 Z" fill={outfit.skin} stroke={skinShade} strokeWidth="0.8" />
       <path d="M148 214 Q150 226 145 230 Q139 230 138 215 Z" fill={outfit.skin} stroke={skinShade} strokeWidth="0.8" />
 
+      {/* Longer hair falls behind the neck */}
+      {woman && <path d="M83 44 Q80 20 100 21 Q120 20 117 44 Q120 66 116 84 Q100 90 84 84 Q80 66 83 44 Z" fill={outfit.hair} />}
+
       {/* Neck + head */}
       <path d="M93.5 62 L93.5 84 L106.5 84 L106.5 62 Z" fill={outfit.skin} stroke={skinShade} strokeWidth="0.8" />
       <ellipse cx="100" cy="46" rx="15.5" ry="19.5" fill={outfit.skin} stroke={skinShade} strokeWidth="0.8" />
       {!outfit.cap && <path d="M84.5 46 Q83 22 100 24 Q118 22 115.5 46 Q114 33 100 32.5 Q87 33 84.5 46 Z" fill={outfit.hair} />}
 
       {/* Top */}
-      <path d={TORSO} fill={top.tone} />
+      <path d={torso} fill={top.tone} />
       {sleeves.map((d) => (
         <path key={d} d={d} fill={top.tone} />
       ))}
@@ -101,7 +116,7 @@ export function Figure({ outfit, id }: { outfit: Outfit; id: string }) {
         <rect x="0" y="0" width="200" height="440" fill={`url(#${id}-fshade)`} />
       </g>
       <g fill="none" stroke={outline} strokeWidth="1.1">
-        <path d={TORSO} />
+        <path d={torso} />
         {sleeves.map((d) => (
           <path key={d} d={d} />
         ))}

@@ -84,6 +84,34 @@ export function usePrefSize() {
   return useSyncExternalStore(prefSizeStore.subscribe, prefSizeStore.get, prefSizeStore.getServer);
 }
 
+/* --------------------------------- Circolo --------------------------------- */
+
+export interface CircoloMember {
+  email: string;
+  size: string;
+  line: "uomo" | "donna";
+  /** Prima Edizione number the visitor would like */
+  number: number;
+  joinedAt: number;
+}
+
+/** Waitlist entry. Lives only in this browser: there is no backend. */
+export const circoloStore = createPersistedStore<CircoloMember | null>(
+  "meridia:circolo",
+  null,
+  (v): v is CircoloMember | null => v === null || (typeof v === "object" && "email" in v && "number" in v),
+);
+
+export function useCircolo() {
+  return useSyncExternalStore(circoloStore.subscribe, circoloStore.get, circoloStore.getServer);
+}
+
+/** Splits a duration into days, hours, minutes and seconds. */
+export function splitDuration(ms: number): [number, number, number, number] {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+}
+
 /* --------------------------------- Orders ---------------------------------- */
 
 export interface SavedOrder {
@@ -91,7 +119,7 @@ export interface SavedOrder {
   placedAt: number;
   express: boolean;
   total: number;
-  items: { name: string; color: string; size: string; qty: number }[];
+  items: { name: string; color: string; size: string; qty: number; edition?: number }[];
 }
 
 export const ordersStore = createPersistedStore<SavedOrder[]>("meridia:orders", [], Array.isArray);

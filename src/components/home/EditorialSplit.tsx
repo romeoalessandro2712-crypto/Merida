@@ -57,7 +57,7 @@ export function EditorialSplit() {
                 <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(20,10,5,0.45) 100%)" }} />
                 <svg viewBox={SHOTS.full} className="absolute inset-x-0 bottom-0 mx-auto h-[92%] w-full transition-transform duration-[1.6s] ease-out group-hover:scale-[1.03]" role="img" aria-label={set.look.title[locale]}>
                   <g className="sway" style={{ animationDelay: `${i * -3}s` }}>
-                    <Figure outfit={lookOutfit(items, set.look.id + "-ed")} id={`ed-${i}`} />
+                    <Figure outfit={lookOutfit(items, set.look.id + "-ed", set.look.wornBy === "donna")} id={`ed-${i}`} />
                   </g>
                 </svg>
               </>

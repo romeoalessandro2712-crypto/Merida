@@ -1,26 +1,45 @@
 # MERIDIA
 
-> MERIDIA is a concept European menswear brand (business casual, quiet luxury), created as a
+> MERIDIA is a concept European brand for men and women (business casual, quiet luxury), created as a
 > university project. The online store is a demonstration: no real orders, payments or shipments.
 > Brand line: "European sensibility. Timeless design. Everyday sophistication."
 
-## The collection (Spring/Summer 27 capsule, prices in EUR)
-- Portofino Striped Polo — knitted cotton polo, navy/cream stripes — 89 €
+## The collection: Prima Edizione (Spring/Summer 27, prices in EUR)
+Uomo (men, S–XL)
 - Amalfi Striped Linen Shirt — washed European linen, fine stripe — 119 €
-- Sorrento Linen Sweater — open-knit linen and cotton crewneck — 149 €
-- Riviera Cotton Cap — washed cotton twill, six panels, no logo — 45 €
-- Capri Braided Bracelet — hand-braided waxed cord, brass clasp — 59 €
+- Portofino Striped Polo — combed cotton jersey, yarn-dyed stripes — 89 €
+
+Donna (women, XS–L)
+- Amalfi Striped Linen Shirt Donna — same linen, women's cut — 119 €
+- Portofino Knitted Polo Donna — fine cotton knit, shorter and closer — 89 €
+- Positano Wide Linen Trousers — high waist, two pleats — 129 €
+
+Insieme (shared)
+- Sorrento Linen Sweater — open-knit linen and cotton crewneck, XS–XL — 149 €
+- Riviera Cotton Cap — washed cotton twill, six panels, no logo, one size — 45 €
+- Capri Braided Bracelet — hand-braided waxed cord, brass clasp, 17 or 19 cm — 59 €
+
+## Prima Edizione rules (concept)
+- 300 numbered pieces per style; the run is not extended
+- The men's and women's Amalfi shirts can be chosen with the same number
+- Members of Il Circolo (waitlist) enter 48 hours before the public opening
+- The opening date has not been announced
 
 ## Store policies (as shown on the site)
 - Free standard shipping over 149 €, otherwise 6.90 €; express 14.90 €
 - Delivery estimate: 2–4 working days in Italy, 3–6 across Europe
 - Free returns within 14 days of delivery
 - Multi-piece discount: 10% off with 2 pieces, 15% off with 3 or more
-- Sizes XS–XL; the size guide includes measurements and a size finder
+- Men's S–XL, women's XS–L; the size guide includes garment and body measurements and a size finder
 - Languages: Italian (default) and English
 
 ## Key pages
 - Shop: https://romeoalessandro2712-crypto.github.io/Merida/shop/
+- Men: https://romeoalessandro2712-crypto.github.io/Merida/uomo/
+- Women: https://romeoalessandro2712-crypto.github.io/Merida/donna/
+- Shared pieces: https://romeoalessandro2712-crypto.github.io/Merida/insieme/
+- Prima Edizione: https://romeoalessandro2712-crypto.github.io/Merida/drop/
+- Il Circolo: https://romeoalessandro2712-crypto.github.io/Merida/circolo/
 - Style quiz: https://romeoalessandro2712-crypto.github.io/Merida/quiz/
 - FAQ: https://romeoalessandro2712-crypto.github.io/Merida/info/faq/
 - Shipping: https://romeoalessandro2712-crypto.github.io/Merida/info/shipping/

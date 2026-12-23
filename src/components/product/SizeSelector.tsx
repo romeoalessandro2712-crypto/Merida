@@ -12,6 +12,7 @@ export function SizeSelector({
   onChange,
   compact,
   name,
+  label,
 }: {
   sizes: Size[];
   soldOut?: Size[];
@@ -20,10 +21,12 @@ export function SizeSelector({
   onChange: (s: Size) => void;
   compact?: boolean;
   name: string;
+  /** Accessible name, when "Size" alone would be ambiguous */
+  label?: string;
 }) {
   const { t } = useT();
   return (
-    <div role="radiogroup" aria-label={t.product.size} className={cn("flex flex-wrap", compact ? "gap-1.5" : "gap-2")}>
+    <div role="radiogroup" aria-label={label ?? t.product.size} className={cn("flex flex-wrap", compact ? "gap-1.5" : "gap-2")}>
       {sizes.map((s) => {
         const out = soldOut.includes(s);
         const low = !out && lowStock.includes(s);

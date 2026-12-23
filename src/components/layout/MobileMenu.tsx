@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useT, useUI, useWishlist } from "@/lib/providers";
 import { Drawer } from "@/components/ui/Drawer";
 import { CATEGORIES } from "@data/products";
-import { NAV_LINKS } from "./Header";
+import { NAV_LINKS, SECONDARY_LINKS } from "./Header";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ArrowIcon } from "@/components/ui/Icons";
 
@@ -27,6 +27,15 @@ export function MobileMenu() {
             <ArrowIcon className="text-taupe" />
           </Link>
         ))}
+        <ul className="mt-4 grid grid-cols-2 gap-x-4">
+          {SECONDARY_LINKS.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} onClick={close} className="block py-2 text-sm text-charcoal hover:text-navy">
+                {t.nav[l.key]}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <Link
           href="/quiz"
           onClick={close}

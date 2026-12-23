@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LOOKS, defaultSize, getProduct, type Product, type ProductColor } from "@data/products";
+import { LOOKS, defaultSize, getProduct, type Line, type Product, type ProductColor } from "@data/products";
 import { useCart, useT, useUI } from "@/lib/providers";
 import { cn, formatPrice } from "@/lib/format";
 import { flyToCart } from "@/lib/fly-to-cart";
 import { lookOutfit } from "@/lib/outfit";
 import { ANCHORS, Figure, SHOTS } from "@/components/product/Figure";
+import { isPolo, isShirt } from "@/components/product/garments";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { Button } from "@/components/ui/Button";
@@ -34,8 +35,8 @@ export function Community() {
   const [added, setAdded] = useState<string | null>(null);
   const [openSpot, setOpenSpot] = useState<string | null>(null);
 
-  function addLook(id: string, items: Item[], source: Element) {
-    for (const { product, color } of items) add(product.id, color.id, defaultSize(product));
+  function addLook(id: string, items: Item[], wornBy: Line, source: Element) {
+    for (const { product, color } of items) add(product.id, color.id, defaultSize(product, wornBy));
     flyToCart(source, items[0].color.hex);
     setAdded(id);
     notify(t.community.lookAdded);
@@ -55,12 +56,12 @@ export function Community() {
             product: p,
             color: (k === 0 ? p.colors.find((c) => c.hex === look.tone) : undefined) ?? p.colors[0],
           }));
-          const outfit = lookOutfit(items, look.id);
+          const outfit = lookOutfit(items, look.id, look.wornBy === "donna");
           const total = products.reduce((n, p) => n + p.price, 0);
           const spots = items.map((it) => {
             const a = it.product.art;
-            const isDraped = a === "sweater" && items.some((o) => o.product.art === "polo" || o.product.art === "shirt");
-            const anchor = a === "cap" ? ANCHORS.cap : a === "bracelet" ? ANCHORS.bracelet : isDraped ? ANCHORS.draped : ANCHORS.top;
+            const isDraped = a === "sweater" && items.some((o) => isPolo(o.product.art) || isShirt(o.product.art));
+            const anchor = a === "cap" ? ANCHORS.cap : a === "bracelet" ? ANCHORS.bracelet : a === "trousers" ? ANCHORS.trousers : isDraped ? ANCHORS.draped : ANCHORS.top;
             return { it, anchor };
           });
           return (
@@ -115,7 +116,7 @@ export function Community() {
                   size="sm"
                   variant={added === look.id ? "chocolate" : "secondary"}
                   className="mt-3 w-full"
-                  onClick={(e) => addLook(look.id, items, e.currentTarget)}
+                  onClick={(e) => addLook(look.id, items, look.wornBy, e.currentTarget)}
                 >
                   {added === look.id ? (
                     <>

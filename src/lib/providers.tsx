@@ -20,12 +20,14 @@ import { getLenis } from "./smooth-scroll";
 /* -------------------------------------------------------------------------- */
 
 export interface CartLine {
-  /** `${productId}:${colorId}:${size}` */
+  /** `${productId}:${colorId}:${size}`, plus `:n${edition}` for a numbered piece */
   key: string;
   productId: string;
   colorId: string;
   size: Size;
   qty: number;
+  /** Chosen Prima Edizione number. Each number exists once, so these lines always have qty 1. */
+  edition?: number;
 }
 
 const localeStore = createPersistedStore<Locale>(
@@ -97,7 +99,7 @@ interface CartContextValue {
   count: number;
   subtotal: number;
   hydrated: boolean;
-  add: (productId: string, colorId: string, size: Size, qty?: number) => void;
+  add: (productId: string, colorId: string, size: Size, qty?: number, edition?: number) => void;
   remove: (key: string) => void;
   setQty: (key: string, qty: number) => void;
   clear: () => void;
@@ -109,9 +111,14 @@ function CartProvider({ children }: { children: ReactNode }) {
   const raw = useSyncExternalStore(cartStore.subscribe, cartStore.get, cartStore.getServer);
   const hydrated = useHydrated();
 
-  const add = useCallback((productId: string, colorId: string, size: Size, qty = 1) => {
-    const key = `${productId}:${colorId}:${size}`;
+  const add = useCallback((productId: string, colorId: string, size: Size, qty = 1, edition?: number) => {
+    const key = `${productId}:${colorId}:${size}${edition ? `:n${edition}` : ""}`;
     cartStore.set((prev) => {
+      if (edition) {
+        // A number exists once per style: choosing it again replaces the earlier colour or size.
+        const rest = prev.filter((l) => !(l.productId === productId && l.edition === edition));
+        return [...rest, { key, productId, colorId, size, qty: 1, edition }];
+      }
       const existing = prev.find((l) => l.key === key);
       if (existing) return prev.map((l) => (l.key === key ? { ...l, qty: l.qty + qty } : l));
       return [...prev, { key, productId, colorId, size, qty }];
@@ -122,7 +129,7 @@ function CartProvider({ children }: { children: ReactNode }) {
 
   const setQty = useCallback((key: string, qty: number) => {
     cartStore.set((prev) =>
-      qty <= 0 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, qty } : l)),
+      qty <= 0 ? prev.filter((l) => l.key !== key) : prev.map((l) => (l.key === key ? { ...l, qty: l.edition ? 1 : qty } : l)),
     );
   }, []);
 

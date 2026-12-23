@@ -40,7 +40,7 @@ export function FrequentlyBought({ product, colorId, size }: { product: Product;
   function addAll(source: Element) {
     for (const p of selected) {
       if (p.id === product.id) add(p.id, colorId, size ?? defaultSize(p));
-      else add(p.id, p.colors[0].id, defaultSize(p));
+      else add(p.id, p.colors[0].id, defaultSize(p, product.line));
     }
     flyToCart(source, product.colors.find((c) => c.id === colorId)?.hex ?? product.colors[0].hex);
     notify(t.product.addedToCart);

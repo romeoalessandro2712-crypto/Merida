@@ -5,7 +5,10 @@
  */
 import type { ReactNode } from "react";
 
-export type ArtKind = "polo" | "shirt" | "sweater" | "cap" | "bracelet";
+export type ArtKind = "polo" | "polo-donna" | "shirt" | "shirt-donna" | "sweater" | "trousers" | "cap" | "bracelet";
+
+export const isPolo = (k: ArtKind) => k === "polo" || k === "polo-donna";
+export const isShirt = (k: ArtKind) => k === "shirt" || k === "shirt-donna";
 
 function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -31,6 +34,15 @@ const SHAPES: Record<Exclude<ArtKind, "bracelet">, { body: string; extra?: strin
   shirt: {
     body: "M66 56 L86 44 L100 54 L114 44 L134 56 L156 70 L176 188 L158 192 L144 112 L145 216 L55 216 L56 112 L42 192 L24 188 L44 70 Z",
   },
+  "polo-donna": {
+    body: "M70 60 L87 47 Q100 57 113 47 L130 60 L154 76 L144 104 L132 98 Q127 136 135 186 Q100 193 65 186 Q73 136 68 98 L56 104 L46 76 Z",
+  },
+  "shirt-donna": {
+    body: "M70 56 L87 44 L100 56 L113 44 L130 56 L150 70 L168 184 L151 188 L137 112 Q131 146 142 204 Q121 220 100 212 Q79 220 58 204 Q69 146 63 112 L49 188 L32 184 L50 70 Z",
+  },
+  trousers: {
+    body: "M68 30 L132 30 L135 46 Q148 128 158 222 L106 222 L100 104 L94 222 L42 222 Q52 128 65 46 Z",
+  },
   sweater: {
     body: "M66 54 Q100 70 134 54 L160 66 L182 184 L162 190 L146 108 L148 206 L52 206 L54 108 L38 190 L18 184 L40 66 Z",
   },
@@ -52,6 +64,41 @@ function details(kind: ArtKind): ReactNode {
           <circle cx="100" cy="84" r="2.2" />
           <path d="M41 104 L57 97 M159 104 L143 97" />
           <path d="M60 200 Q100 206 140 200" />
+        </>
+      );
+    case "polo-donna":
+      return (
+        <>
+          <path d="M87 47 L93 68 L100 59 L107 68 L113 47" />
+          <path d="M87 47 Q100 57 113 47" />
+          <path d="M96.5 59 L96.5 90 L103.5 90 L103.5 59" />
+          <circle cx="100" cy="69" r="2" />
+          <circle cx="100" cy="81" r="2" />
+          <path d="M54 98 L68 92 M146 98 L132 92" />
+          <path d="M66 178 Q100 185 134 178" />
+        </>
+      );
+    case "shirt-donna":
+      return (
+        <>
+          <path d="M87 44 L91 70 L100 56 L109 70 L113 44" />
+          <path d="M100 58 L100 212" />
+          {[78, 100, 122, 144, 166, 188].map((y) => (
+            <circle key={y} cx="104" cy={y} r="1.7" />
+          ))}
+          <path d="M78 122 Q82 142 79 164 M122 122 Q118 142 121 164" opacity="0.7" />
+          <path d="M34 174 L51 178 M166 174 L149 178" />
+        </>
+      );
+    case "trousers":
+      return (
+        <>
+          <path d="M66 42 L134 42" />
+          <path d="M100 42 L100 104 M100 42 Q109 60 101 78" />
+          <circle cx="100" cy="36" r="2" />
+          <path d="M84 42 L81 74 M116 42 L119 74" />
+          <path d="M66 48 L75 72 M134 48 L125 72" />
+          <path d="M81 74 L69 220 M119 74 L131 220" opacity="0.5" />
         </>
       );
     case "shirt":
@@ -101,7 +148,7 @@ export function Garment({ kind, tone, stripe, id }: { kind: ArtKind; tone: strin
   if (kind === "bracelet") return <Bracelet tone={tone} stripe={stripe} outline={outline} id={id} />;
 
   const { body, extra } = SHAPES[kind];
-  const vertical = kind === "shirt";
+  const vertical = isShirt(kind);
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       <defs>

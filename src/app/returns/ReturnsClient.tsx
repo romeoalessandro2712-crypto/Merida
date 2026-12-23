@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { formatNumber } from "@data/drop";
 import { useT } from "@/lib/providers";
 import { useOrders } from "@/lib/engagement";
 import { cn } from "@/lib/format";
@@ -108,7 +109,7 @@ export function ReturnsClient() {
                       onChange={() => setPicked((p) => (on ? p.filter((x) => x !== i) : [...p, i]))}
                       className="accent-navy"
                     />
-                    {it.qty} × {it.name} — {it.color}, {it.size === "ONE" ? t.card.oneSize : it.size}
+                    {it.qty} × {it.name} — {it.color}, {it.size === "ONE" ? t.card.oneSize : it.size}{it.edition ? ` · N. ${formatNumber(it.edition)}` : ""}
                   </label>
                 );
               })}
